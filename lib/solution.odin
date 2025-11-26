@@ -54,7 +54,7 @@ test_run :: proc(t: ^testing.T, solution: Solution, input: string) {
 
 Solution :: struct {
 	name:     string,
-	run:      proc(output: ^strings.Builder, input: string) -> u8,
+	run:      proc(output: ^strings.Builder, input: string) -> Maybe(u8),
 	expected: Maybe(string),
 }
 
@@ -67,8 +67,8 @@ solution_run :: proc(s: Solution, input: string) {
 
 	err := s.run(&builder, input)
 
-	if err != 0 {
-		fmt.sbprintf(&builder, " (Error Code: %d)", err)
+	if err_code, has_error := err.?; has_error {
+		fmt.sbprintf(&builder, " (Error Code: %d)", err_code)
 	}
 
 	strings.write_string(&builder, "\n")
