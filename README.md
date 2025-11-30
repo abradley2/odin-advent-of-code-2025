@@ -1,6 +1,6 @@
 # Odin Advent of Code 2025
 
-Run `./setup.sh` to generate the input.txt files
+Run `./setup.sh` to generate the files for day 0 through 12
 
 To execute solutions, run commands from `odin run day_01` to `odin run day_12`
 
