@@ -8,6 +8,8 @@ import "core:strings"
 import "core:testing"
 
 test_run :: proc(t: ^testing.T, solution: Solution, input: string) {
+	context.logger.options = {.Level, .Short_File_Path, .Line}
+
 	tracking_allocator: mem.Tracking_Allocator
 	mem.tracking_allocator_init(&tracking_allocator, context.allocator)
 
@@ -39,7 +41,11 @@ test_run :: proc(t: ^testing.T, solution: Solution, input: string) {
 	buffer: [1_024]byte
 	builder := strings.builder_from_bytes(buffer[:])
 
-	solution.run(&builder, input)
+	if err, has_err := solution.run(&builder, input).?; has_err {
+		log.errorf("Solution returned error: %s", err)
+		testing.fail(t)
+		return
+	}
 
 	expected :=
 		solution.expected.? or_else testing.fail_now(t, "No expected value provided for this test")
@@ -49,12 +55,13 @@ test_run :: proc(t: ^testing.T, solution: Solution, input: string) {
 	if expected != actual {
 		log.errorf("Expected %q, got %q", expected, actual)
 		testing.fail(t)
+		return
 	}
 }
 
 Solution :: struct {
 	name:     string,
-	run:      proc(output: ^strings.Builder, input: string) -> Maybe(u8),
+	run:      proc(output: ^strings.Builder, input: string) -> (err_type: Maybe(string)),
 	expected: Maybe(string),
 }
 
@@ -67,8 +74,8 @@ solution_run :: proc(s: Solution, input: string) {
 
 	err := s.run(&builder, input)
 
-	if err_code, has_error := err.?; has_error {
-		fmt.sbprintf(&builder, " (Error Code: %d)", err_code)
+	if err_type, has_error := err.?; has_error {
+		fmt.sbprintf(&builder, " (Error: %s)", err_type)
 	}
 
 	strings.write_string(&builder, "\n")

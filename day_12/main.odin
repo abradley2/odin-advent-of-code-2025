@@ -2,22 +2,27 @@ package day_12
 
 import "../lib"
 import "core:fmt"
+import "core:strconv"
 import "core:strings"
 import "core:testing"
+import "core:text/scanner"
 
-Error :: enum u8 {
-	None = 0,
-}
+sample_input :: ``
 
 @(test)
 test_part_one :: proc(t: ^testing.T) {
-	input := ``
-	expected := "0"
-	lib.test_run(t, lib.Solution{name = "Part one", run = part_one, expected = expected}, input)
+	{
+		expected := "0"
+		lib.test_run(
+			t,
+			lib.Solution{name = "Part one", run = part_one, expected = expected},
+			strings.trim(sample_input, "\n"),
+		)
+	}
 }
 
-part_one :: proc(output: ^strings.Builder, input: string) -> (err: u8) {
-	result: i64
+part_one :: proc(output: ^strings.Builder, input: string) -> (err: Maybe(string)) {
+	result: int
 
 	fmt.sbprintf(output, "%d", result)
 	return
@@ -25,11 +30,18 @@ part_one :: proc(output: ^strings.Builder, input: string) -> (err: u8) {
 
 @(test)
 test_part_two :: proc(t: ^testing.T) {
-	lib.test_run(t, lib.Solution{name = "Part two", run = part_two, expected = "0"}, "")
+	{
+		expected := "0"
+		lib.test_run(
+			t,
+			lib.Solution{name = "Part two", run = part_two, expected = expected},
+			strings.trim(sample_input, "\n"),
+		)
+	}
 }
 
-part_two :: proc(output: ^strings.Builder, input: string) -> (err: u8) {
-	result: i64
+part_two :: proc(output: ^strings.Builder, input: string) -> (err: Maybe(string)) {
+	result: int
 
 	fmt.sbprintf(output, "%d", result)
 	return
