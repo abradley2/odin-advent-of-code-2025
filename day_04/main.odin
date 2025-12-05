@@ -2,9 +2,9 @@ package day_04
 
 import "../lib"
 import "core:fmt"
-import "core:log"
 import "core:strings"
 import "core:testing"
+import "vendor:raylib"
 
 sample_input :: `
 ..@@.@@@@.
@@ -171,6 +171,7 @@ test_part_two :: proc(t: ^testing.T) {
 	)
 }
 
+
 part_two :: proc(output: ^strings.Builder, input: string) -> (err: Maybe(string)) {
 	result: int
 
@@ -192,15 +193,53 @@ part_two :: proc(output: ^strings.Builder, input: string) -> (err: Maybe(string)
 		rows    = rows,
 	}
 
-	for {
-		did_move: bool
-		for idx in 0 ..< len(grid.data) {
+
+	empty_space: cstring = "."
+	filled_space: cstring = "@"
+
+	tile_size: int = 6
+	font_size: i32 = 6
+
+	raylib.InitWindow(
+		i32(columns * tile_size),
+		i32(rows * tile_size),
+		"Tony Bradley's Advent of Code 2025 Day 4",
+	)
+	defer raylib.CloseWindow()
+
+	raylib.SetTargetFPS(24)
+
+	loop_duration: f32 = 16
+	current_loop_duration: f32
+
+	idx: int = -1
+	work_per_frame: int = 50
+
+	did_move: bool
+	raylib_loop: for raylib.WindowShouldClose() == false {
+		work_performed: int = 0
+		work_loop: for {
+			if work_performed > work_per_frame {
+				work_performed = 0
+				break work_loop
+			}
+
+			idx += 1
+
+			if idx == len(grid.data) {
+				idx = 0
+				if did_move == false {
+					break raylib_loop
+				}
+				did_move = false
+			}
+
 			x, y := idx_to_coords(grid, idx)
 			r, ok := coords_to_rune(grid, x, y)
 			assert(ok)
 
 			if r == '.' {
-				continue
+				continue work_loop
 			}
 			assert(r == '@')
 
@@ -209,15 +248,36 @@ part_two :: proc(output: ^strings.Builder, input: string) -> (err: Maybe(string)
 			if neighbors_len < 4 {
 				grid.data[idx] = '.'
 				result += 1
+				work_performed += 1
 				did_move = true
 			}
 		}
 
-		if did_move {
-			continue
+
+		raylib.BeginDrawing()
+		defer raylib.EndDrawing()
+
+		raylib.ClearBackground(raylib.RAYWHITE)
+
+		for y in 0 ..< grid.rows {
+			for x in 0 ..< grid.columns {
+				r, ok := coords_to_rune(grid, x, y)
+				assert(ok)
+
+				if r == '@' {
+					raylib.DrawText(
+						filled_space,
+						i32(x * tile_size),
+						i32(y * tile_size),
+						font_size,
+						raylib.DARKGRAY,
+					)
+				}
+
+			}
 		}
-		break
 	}
+
 
 	fmt.sbprintf(output, "%d", result)
 	return
